@@ -6,13 +6,13 @@ struct MonthCard: View {
 
     let moment: ChosenMoment
 
-    @State private var shownMonth: Date?
+    @State private var layout = PopUpLayout.shared
 
     var body: some View {
         TimelineView(.everyMinute) { context in
             let date = moment.date(at: context.date)
             let calendar = Here.shared.calendar
-            let grid = MonthGrid(containing: shownMonth ?? date, calendar: calendar)
+            let grid = MonthGrid(containing: layout.shownMonth ?? date, calendar: calendar)
             let isShowingTodaysMonth = calendar.isDate(grid.start, equalTo: context.date, toGranularity: .month)
 
             VStack(spacing: 8) {
@@ -43,13 +43,13 @@ struct MonthCard: View {
             .background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
         }
         .onChange(of: moment.state) {
-            shownMonth = nil
+            layout.shownMonth = nil
         }
     }
 
     private func show(_ month: Date?) {
         withAnimation(PopUpContent.resizeAnimation) {
-            shownMonth = month
+            layout.shownMonth = month
         }
     }
 }

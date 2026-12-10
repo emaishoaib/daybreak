@@ -14,8 +14,13 @@ final class PopUpLayout {
     var shownHeight = estimatedHeight
 
     var isMonthOpen = UserDefaults.standard.object(forKey: monthOpenKey) as? Bool ?? true {
-        didSet { UserDefaults.standard.set(isMonthOpen, forKey: Self.monthOpenKey) }
+        didSet {
+            UserDefaults.standard.set(isMonthOpen, forKey: Self.monthOpenKey)
+            if !isMonthOpen { shownMonth = nil }
+        }
     }
+
+    var shownMonth: Date?
 
     var isListExpanded = UserDefaults.standard.bool(forKey: listExpandedKey) {
         didSet { UserDefaults.standard.set(isListExpanded, forKey: Self.listExpandedKey) }
