@@ -2,6 +2,8 @@ import SwiftUI
 import WorldTimeKit
 
 struct MonthCard: View {
+    private static let goToTodayMotion = Animation.bouncy(duration: 0.4)
+
     let moment: ChosenMoment
 
     @State private var shownMonth: Date?
@@ -11,6 +13,7 @@ struct MonthCard: View {
             let date = moment.date(at: context.date)
             let calendar = Here.shared.calendar
             let grid = MonthGrid(containing: shownMonth ?? date, calendar: calendar)
+            let isShowingTodaysMonth = calendar.isDate(grid.start, equalTo: context.date, toGranularity: .month)
 
             VStack(spacing: 8) {
                 HStack {
@@ -24,6 +27,12 @@ struct MonthCard: View {
                     MonthArrow(symbol: "chevron.right", label: "Next month") {
                         show(calendar.date(byAdding: .month, value: 1, to: grid.start))
                     }
+                }
+                if !isShowingTodaysMonth {
+                    GoToTodayButton {
+                        show(context.date)
+                    }
+                    .transition(.blurReplace.combined(with: .scale(0.6, anchor: .top)).animation(Self.goToTodayMotion))
                 }
                 MonthView(grid: grid, selected: date, today: context.date) { day in
                     moment.choose(day: day, at: context.date)
@@ -42,6 +51,26 @@ struct MonthCard: View {
         withAnimation(PopUpContent.resizeAnimation) {
             shownMonth = month
         }
+    }
+}
+
+private struct GoToTodayButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.caption.weight(.semibold))
+                Text("Go to today")
+            }
+            .font(.caption)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 3)
+            .background(.blue.opacity(0.25), in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 
