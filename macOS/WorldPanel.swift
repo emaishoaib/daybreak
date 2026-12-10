@@ -81,6 +81,7 @@ struct WorldPanel: View {
             DateButton(moment: moment, isOpen: layout.isMonthOpen) {
                 withAnimation(.snappy) { layout.isMonthOpen.toggle() }
             }
+            GoToTodayButton(moment: moment)
             Spacer()
             SettingsButton()
         }
