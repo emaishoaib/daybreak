@@ -43,6 +43,21 @@ final class CitySearch: NSObject {
         return place
     }
 
+    /// The city with its location found on the map by name, preferring a result in the city's own time zone, or the city as it was when the map finds nothing.
+    func locatedCity(_ city: Place) async -> Place {
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = city.name
+        request.resultTypes = .address
+        let items = (try? await MKLocalSearch(request: request).start().mapItems) ?? []
+        guard let item = items.first(where: { $0.timeZone?.identifier == city.timeZoneIdentifier }) ?? items.first else { return city }
+        let coordinate = item.location.coordinate
+        return Place(
+            name: city.name,
+            timeZoneIdentifier: city.timeZoneIdentifier,
+            coordinate: Coordinate(latitude: coordinate.latitude, longitude: coordinate.longitude)
+        )
+    }
+
     private func searchPlace(for completion: MKLocalSearchCompletion) async -> Place? {
         let request = MKLocalSearch.Request(completion: completion)
         request.resultTypes = .address
