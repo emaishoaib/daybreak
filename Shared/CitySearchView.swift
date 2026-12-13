@@ -38,6 +38,19 @@ struct CitySearchView<Trailing: View>: View {
                         }
                     }
                 }
+                if !search.citiesAtOffset.isEmpty {
+                    Section("Cities") {
+                        ForEach(search.citiesAtOffset) { city in
+                            Button {
+                                Task { onPick(await search.locatedCity(city)) }
+                            } label: {
+                                CityAtOffsetResult(city: city)
+                            }
+                            .buttonStyle(.plain)
+                            .listRowBackground(Color.clear)
+                        }
+                    }
+                }
                 ForEach(search.results, id: \.self) { completion in
                     Button {
                         Task {
@@ -83,6 +96,23 @@ private struct TimeZoneResult: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+    }
+}
+
+private struct CityAtOffsetResult: View {
+    let city: Place
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(city.name)
+            ResultSubtitle(detail: region, timeZone: city.timeZone)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private var region: String {
+        city.timeZoneIdentifier.split(separator: "/").first.map(String.init) ?? ""
     }
 }
 

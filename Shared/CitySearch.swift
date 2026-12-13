@@ -9,12 +9,14 @@ final class CitySearch: NSObject {
 
     private(set) var results: [MKLocalSearchCompletion] = []
     private(set) var timeZones: [Place] = []
+    private(set) var citiesAtOffset: [Place] = []
     private var foundPlaces: [String: Place] = [:]
 
     var query = "" {
         didSet {
             completer.queryFragment = query
             timeZones = TimeZoneSearch.places(matching: query)
+            citiesAtOffset = TimeZoneSearch.cities(matching: query)
         }
     }
 
