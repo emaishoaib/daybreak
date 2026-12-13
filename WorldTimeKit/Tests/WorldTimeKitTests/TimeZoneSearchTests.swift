@@ -4,6 +4,8 @@ import Testing
 
 struct TimeZoneSearchTests {
     let english = Locale(identifier: "en_US")
+    let winter = Date(timeIntervalSince1970: 1_768_435_200)
+    let summer = Date(timeIntervalSince1970: 1_784_073_600)
 
     @Test func anAbbreviationFindsItsTimeZoneFirst() {
         let first = TimeZoneSearch.places(matching: "pst", locale: english).first
@@ -33,6 +35,58 @@ struct TimeZoneSearchTests {
         #expect(first?.timeZoneIdentifier == "Etc/UTC")
         #expect(first?.name == "Coordinated Universal Time")
         #expect(first?.shortCode == "UTC")
+    }
+
+    @Test func aUTCOffsetFindsTheZonesAtThatOffset() {
+        let identifiers = Set(TimeZoneSearch.places(matching: "UTC+2", locale: english, at: winter).map(\.timeZoneIdentifier))
+        #expect(identifiers == ["Europe/Athens", "Africa/Harare"])
+    }
+
+    @Test func anOffsetIsFoundWithSpacesAndInLowerCase() {
+        let spaced = TimeZoneSearch.places(matching: "utc + 2", locale: english, at: winter)
+        #expect(spaced == TimeZoneSearch.places(matching: "UTC+2", locale: english, at: winter))
+    }
+
+    @Test func aGMTOffsetFindsTheSameZonesAsTheUTCOne() {
+        let gmt = TimeZoneSearch.places(matching: "GMT+3", locale: english, at: winter)
+        #expect(gmt == TimeZoneSearch.places(matching: "UTC+3", locale: english, at: winter))
+        #expect(gmt.map(\.timeZoneIdentifier).contains("Europe/Moscow"))
+    }
+
+    @Test func aNegativeOffsetFindsZonesBehindUTC() {
+        let identifiers = TimeZoneSearch.places(matching: "UTC-5", locale: english, at: winter).map(\.timeZoneIdentifier)
+        #expect(identifiers.contains("America/New_York"))
+        #expect(!identifiers.contains("America/Chicago"))
+    }
+
+    @Test func anOffsetWithMinutesFindsItsZone() {
+        let identifiers = TimeZoneSearch.places(matching: "UTC+5:30", locale: english, at: winter).map(\.timeZoneIdentifier)
+        #expect(identifiers == ["Asia/Kolkata"])
+    }
+
+    @Test func anOffsetSearchFollowsDaylightSaving() {
+        let identifiers = TimeZoneSearch.places(matching: "UTC+3", locale: english, at: summer).map(\.timeZoneIdentifier)
+        #expect(identifiers.contains("Europe/Athens"))
+    }
+
+    @Test func aLetterCodeWithAnOffsetFindsTheZonesThatFarFromIt() {
+        let identifiers = TimeZoneSearch.places(matching: "EST + 2", locale: english, at: winter).map(\.timeZoneIdentifier)
+        #expect(identifiers.contains("America/Argentina/Buenos_Aires"))
+        #expect(TimeZoneSearch.places(matching: "EST + 2", locale: english, at: winter) == TimeZoneSearch.places(matching: "UTC-3", locale: english, at: winter))
+    }
+
+    @Test func aLetterCodeStartsFromItsZonesOffsetOnTheDay() {
+        let summerSearch = TimeZoneSearch.places(matching: "EST+1", locale: english, at: summer)
+        #expect(summerSearch == TimeZoneSearch.places(matching: "UTC-3", locale: english, at: summer))
+    }
+
+    @Test func aLetterCodeInLowerCaseCanGoBackwards() {
+        let identifiers = TimeZoneSearch.places(matching: "pkt - 1", locale: english, at: winter).map(\.timeZoneIdentifier)
+        #expect(identifiers == ["Asia/Dubai"])
+    }
+
+    @Test func anUnknownLetterCodeWithAnOffsetFindsNothing() {
+        #expect(TimeZoneSearch.places(matching: "XYZ+2", locale: english, at: winter).isEmpty)
     }
 
     @Test func anEmptyQueryFindsNothing() {
