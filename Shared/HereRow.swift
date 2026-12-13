@@ -1,4 +1,5 @@
 import SwiftUI
+import WorldTimeKit
 
 struct HereRow: View {
     let date: Date
@@ -6,7 +7,7 @@ struct HereRow: View {
     @State private var here = Here.shared
 
     var body: some View {
-        let zone = here.timeZone.abbreviation(for: date) ?? here.timeZone.identifier
+        let zone = here.timeZone.zoneLabel(at: date)
 
         HStack(spacing: RowLayout.columnSpacing) {
             Image(systemName: "location.fill")

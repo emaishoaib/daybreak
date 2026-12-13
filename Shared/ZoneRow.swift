@@ -17,7 +17,7 @@ struct ZoneRow: View {
             }
             #endif
             VStack(alignment: .leading, spacing: 1) {
-                Text("\(place.name) \(Text("(\(place.timeZone.abbreviation(for: date) ?? place.timeZoneIdentifier))").foregroundStyle(.secondary))")
+                Text("\(place.name) \(Text("(\(place.timeZone.zoneLabel(at: date)))").foregroundStyle(.secondary))")
                     .lineLimit(1)
                 HStack(spacing: RowLayout.subtitleSpacing) {
                     DaylightIcon(daylight: place.daylight(at: date))
