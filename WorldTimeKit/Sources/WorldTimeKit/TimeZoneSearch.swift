@@ -3,6 +3,17 @@ import Foundation
 public enum TimeZoneSearch {
     private static let resultLimit = 5
     private static let replacedIdentifiers = ["UTC": "Etc/UTC"]
+    private static let retiredIdentifiers: Set = ["Europe/Kiev"]
+
+    /// The cities whose time zone is at the offset a query like "UTC+2" or "EST + 2" names on the given date, by name, or none when the query names no offset.
+    public static func cities(matching query: String, at date: Date = .now) -> [Place] {
+        guard let searchedOffset = utcOffsetSeconds(in: query.trimmingCharacters(in: .whitespaces), at: date) else { return [] }
+        return TimeZone.knownTimeZoneIdentifiers
+            .filter { $0.contains("/") && !retiredIdentifiers.contains($0) }
+            .filter { TimeZone(identifier: $0)?.secondsFromGMT(for: date) == searchedOffset }
+            .map { Place(name: cityName(in: $0), timeZoneIdentifier: $0, coordinate: nil) }
+            .sorted { $0.name < $1.name }
+    }
 
     public static func places(matching query: String, locale: Locale = .current, at date: Date = .now) -> [Place] {
         let query = query.trimmingCharacters(in: .whitespaces)
@@ -43,6 +54,11 @@ public enum TimeZoneSearch {
         let minutes = match.4.flatMap { Int($0) } ?? 0
         let seconds = hours * 3600 + minutes * 60
         return startingZone.secondsFromGMT(for: date) + (match.2 == "+" ? seconds : -seconds)
+    }
+
+    private static func cityName(in identifier: String) -> String {
+        let lastPart = identifier.split(separator: "/").last.map(String.init) ?? identifier
+        return lastPart.replacingOccurrences(of: "_", with: " ")
     }
 
     private static func rank(of query: String, abbreviation: String, name: String) -> Int? {

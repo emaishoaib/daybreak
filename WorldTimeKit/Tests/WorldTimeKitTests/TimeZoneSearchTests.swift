@@ -89,6 +89,37 @@ struct TimeZoneSearchTests {
         #expect(TimeZoneSearch.places(matching: "XYZ+2", locale: english, at: winter).isEmpty)
     }
 
+    @Test func anOffsetFindsTheCitiesAtThatOffset() {
+        let names = TimeZoneSearch.cities(matching: "UTC+2", at: winter).map(\.name)
+        #expect(names.contains("Athens"))
+        #expect(names.contains("Cairo"))
+        #expect(!names.contains("Paris"))
+    }
+
+    @Test func citiesAreNamedWithoutTheirRegionOrUnderscores() {
+        let names = TimeZoneSearch.cities(matching: "UTC-3", at: winter).map(\.name)
+        #expect(names.contains("Buenos Aires"))
+    }
+
+    @Test func aCityWithARetiredNameAppearsOnce() {
+        let identifiers = TimeZoneSearch.cities(matching: "UTC+2", at: winter).map(\.timeZoneIdentifier)
+        #expect(identifiers.contains("Europe/Kyiv"))
+        #expect(!identifiers.contains("Europe/Kiev"))
+    }
+
+    @Test func citiesComeInAlphabeticalOrder() {
+        let names = TimeZoneSearch.cities(matching: "UTC+2", at: winter).map(\.name)
+        #expect(names == names.sorted())
+    }
+
+    @Test func aLetterCodeWithAnOffsetFindsCitiesToo() {
+        #expect(TimeZoneSearch.cities(matching: "EST + 7", at: winter) == TimeZoneSearch.cities(matching: "UTC+2", at: winter))
+    }
+
+    @Test func aQueryWithoutAnOffsetFindsNoCities() {
+        #expect(TimeZoneSearch.cities(matching: "athens", at: winter).isEmpty)
+    }
+
     @Test func anEmptyQueryFindsNothing() {
         #expect(TimeZoneSearch.places(matching: "  ", locale: english).isEmpty)
     }
