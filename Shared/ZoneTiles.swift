@@ -1,0 +1,54 @@
+import SwiftUI
+import WorldTimeKit
+
+struct ZoneTiles: View {
+    private static let columnCount = 2
+    private static let spacing: CGFloat = 6
+    private static let layout = ZoneListLayout.twoColumns
+
+    let zones: ZoneList
+    let places: [Place]
+    let date: Date
+    let onSelect: (Place) -> Void
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: Array(repeating: GridItem(spacing: Self.spacing), count: Self.columnCount), spacing: Self.spacing) {
+                HereTile(date: date)
+                    .tileBackground(.blue.opacity(0.12))
+                    .onTapGesture { onSelect(Here.shared.place) }
+                ForEach(places) { place in
+                    ZoneTile(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
+                        zones.toggleMenuBar(place)
+                    }
+                    .tileBackground(.primary.opacity(0.06))
+                    .onTapGesture { onSelect(place) }
+                    .contextMenu {
+                        Button("Remove", role: .destructive) {
+                            zones.remove(place)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, Self.spacing)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: visibleHeight)
+    }
+
+    private var visibleHeight: CGFloat {
+        let rows = (places.count + Self.columnCount) / Self.columnCount
+        let visibleRows = CGFloat(min(rows, Self.layout.maximumVisibleRows))
+        return visibleRows * Self.layout.rowHeight + (visibleRows - 1) * Self.spacing
+    }
+}
+
+private extension View {
+    func tileBackground(_ colour: some ShapeStyle) -> some View {
+        padding(.horizontal, 8)
+            .frame(maxWidth: .infinity)
+            .frame(height: ZoneListLayout.twoColumns.rowHeight)
+            .background(colour, in: RoundedRectangle(cornerRadius: 8))
+            .contentShape(Rectangle())
+    }
+}

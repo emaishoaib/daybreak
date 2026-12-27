@@ -5,11 +5,13 @@ enum ZoneListLayout: String, CaseIterable {
 
     case twoLines
     case oneLine
+    case twoColumns
 
     var name: String {
         switch self {
         case .twoLines: "Two lines"
         case .oneLine: "One line"
+        case .twoColumns: "Two columns"
         }
     }
 
@@ -17,6 +19,7 @@ enum ZoneListLayout: String, CaseIterable {
         switch self {
         case .twoLines: 36
         case .oneLine: 28
+        case .twoColumns: 50
         }
     }
 
@@ -24,6 +27,7 @@ enum ZoneListLayout: String, CaseIterable {
         switch self {
         case .twoLines: 12
         case .oneLine: 15
+        case .twoColumns: 7
         }
     }
 }

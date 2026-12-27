@@ -16,20 +16,42 @@ struct ZoneListView: View {
         let places = isExpanded ? zones.places : Array(zones.places.prefix(Self.collapsedCount))
 
         TimelineView(.everyMinute) { context in
-            List {
-                hereRow(at: moment.date(at: context.date))
-                    .frame(height: layout.rowHeight)
-                    .contentShape(Rectangle())
-                    .onTapGesture { onSelect(Here.shared.place) }
-                    .listRowInsets(Self.rowInsets)
-                    .listRowBackground(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(.blue.opacity(0.12))
-                            .padding(.horizontal, 6)
-                    )
-                    .listRowSeparator(.hidden)
-                ForEach(places) { place in
-                    row(for: place, at: moment.date(at: context.date))
+            let date = moment.date(at: context.date)
+
+            switch layout {
+            case .twoLines:
+                list(of: places, here: HereRow(date: date)) { place in
+                    ZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
+                        zones.toggleMenuBar(place)
+                    }
+                }
+            case .oneLine:
+                list(of: places, here: OneLineHereRow(date: date)) { place in
+                    OneLineZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
+                        zones.toggleMenuBar(place)
+                    }
+                }
+            case .twoColumns:
+                ZoneTiles(zones: zones, places: places, date: date, onSelect: onSelect)
+            }
+        }
+    }
+
+    private func list(of places: [Place], here: some View, row: @escaping (Place) -> some View) -> some View {
+        List {
+            here
+                .frame(height: layout.rowHeight)
+                .contentShape(Rectangle())
+                .onTapGesture { onSelect(Here.shared.place) }
+                .listRowInsets(Self.rowInsets)
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(.blue.opacity(0.12))
+                        .padding(.horizontal, 6)
+                )
+                .listRowSeparator(.hidden)
+            ForEach(places) { place in
+                row(place)
                     .frame(height: layout.rowHeight)
                     .listRowInsets(Self.rowInsets)
                     .listRowBackground(Color.clear)
@@ -40,35 +62,12 @@ struct ZoneListView: View {
                             zones.remove(place)
                         }
                     }
-                }
-                .onMove { zones.move(fromOffsets: $0, toOffset: $1) }
-                .onDelete { zones.remove(atOffsets: $0) }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .frame(height: CGFloat(min(places.count + 1, layout.maximumVisibleRows)) * layout.rowHeight)
+            .onMove { zones.move(fromOffsets: $0, toOffset: $1) }
+            .onDelete { zones.remove(atOffsets: $0) }
         }
-    }
-
-    @ViewBuilder
-    private func hereRow(at date: Date) -> some View {
-        switch layout {
-        case .twoLines: HereRow(date: date)
-        case .oneLine: OneLineHereRow(date: date)
-        }
-    }
-
-    @ViewBuilder
-    private func row(for place: Place, at date: Date) -> some View {
-        switch layout {
-        case .twoLines:
-            ZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
-                zones.toggleMenuBar(place)
-            }
-        case .oneLine:
-            OneLineZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
-                zones.toggleMenuBar(place)
-            }
-        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .frame(height: CGFloat(min(places.count + 1, layout.maximumVisibleRows)) * layout.rowHeight)
     }
 }
