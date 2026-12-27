@@ -33,5 +33,6 @@ struct OneLineZoneRow: View {
             }
             RowTime(text: place.timeText(at: date))
         }
+        .help(place.timeZone.zoneLabel(at: date))
     }
 }

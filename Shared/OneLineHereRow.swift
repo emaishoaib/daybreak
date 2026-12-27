@@ -22,5 +22,6 @@ struct OneLineHereRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             RowTime(text: here.place.timeText(at: date))
         }
+        .help(here.timeZone.zoneLabel(at: date))
     }
 }
