@@ -4,7 +4,7 @@ import WorldTimeKit
 struct ZoneListView: View {
     static let collapsedCount = 3
     static let rowHeight: CGFloat = 36
-    private static let maximumVisibleRows = 6
+    private static let maximumVisibleRows = 12
     private static let rowInsets = EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
 
     let zones: ZoneList
@@ -46,7 +46,7 @@ struct ZoneListView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .frame(height: CGFloat(min(places.count, Self.maximumVisibleRows) + 1) * Self.rowHeight)
+            .frame(height: CGFloat(min(places.count + 1, Self.maximumVisibleRows)) * Self.rowHeight)
         }
     }
 
