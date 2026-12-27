@@ -46,6 +46,9 @@ struct SettingsView: View {
                     MenuBarPartToggles()
                     PopUpAlignmentPicker()
                 }
+                Section("Places") {
+                    ZoneListLayoutPicker()
+                }
                 Section("Travel") {
                     SmartSwapToggle()
                 }
@@ -84,6 +87,20 @@ private struct PopUpAlignmentPicker: View {
     var body: some View {
         Picker("Pop-up", selection: $alignment) {
             ForEach(PopUpAlignment.allCases, id: \.self) { option in
+                Text(option.name)
+                    .tag(option)
+            }
+        }
+        .pickerStyle(.radioGroup)
+    }
+}
+
+private struct ZoneListLayoutPicker: View {
+    @AppStorage(ZoneListLayout.key) private var layout = ZoneListLayout.twoLines
+
+    var body: some View {
+        Picker("Layout", selection: $layout) {
+            ForEach(ZoneListLayout.allCases, id: \.self) { option in
                 Text(option.name)
                     .tag(option)
             }

@@ -1,10 +1,17 @@
 import CoreGraphics
 
-enum ZoneListLayout: String {
+enum ZoneListLayout: String, CaseIterable {
     static let key = "zoneListLayout"
 
     case twoLines
     case oneLine
+
+    var name: String {
+        switch self {
+        case .twoLines: "Two lines"
+        case .oneLine: "One line"
+        }
+    }
 
     var rowHeight: CGFloat {
         switch self {
