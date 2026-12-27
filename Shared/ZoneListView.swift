@@ -3,7 +3,7 @@ import WorldTimeKit
 
 struct ZoneListView: View {
     static let collapsedCount = 3
-    static let rowHeight: CGFloat = 46
+    static let rowHeight: CGFloat = 36
     private static let maximumVisibleRows = 6
     private static let rowInsets = EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
 
