@@ -96,7 +96,7 @@ private struct PopUpAlignmentPicker: View {
 }
 
 private struct ZoneListLayoutPicker: View {
-    @AppStorage(ZoneListLayout.key) private var layout = ZoneListLayout.twoLines
+    @AppStorage(ZoneListLayout.key) private var layout = ZoneListLayout.compact
 
     var body: some View {
         Picker("Layout", selection: $layout) {

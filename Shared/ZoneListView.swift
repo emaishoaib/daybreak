@@ -10,7 +10,7 @@ struct ZoneListView: View {
     let isExpanded: Bool
     let onSelect: (Place) -> Void
 
-    @AppStorage(ZoneListLayout.key) private var layout = ZoneListLayout.twoLines
+    @AppStorage(ZoneListLayout.key) private var layout = ZoneListLayout.compact
 
     var body: some View {
         let places = isExpanded ? zones.places : Array(zones.places.prefix(Self.collapsedCount))
@@ -19,7 +19,7 @@ struct ZoneListView: View {
             let date = moment.date(at: context.date)
 
             switch layout {
-            case .twoLines:
+            case .compact:
                 list(of: places, at: date)
             case .twoColumns:
                 ZoneTiles(zones: zones, places: places, date: date, onSelect: onSelect)
