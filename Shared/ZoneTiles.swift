@@ -16,12 +16,14 @@ struct ZoneTiles: View {
             LazyVGrid(columns: Array(repeating: GridItem(spacing: Self.spacing), count: Self.columnCount), spacing: Self.spacing) {
                 HereTile(date: date)
                     .tileBackground(.blue.opacity(0.12))
+                    .help(Here.shared.timeZone.zoneLabel(at: date))
                     .onTapGesture { onSelect(Here.shared.place) }
                 ForEach(places) { place in
                     ZoneTile(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
                         zones.toggleMenuBar(place)
                     }
                     .tileBackground(.primary.opacity(0.06))
+                    .help(place.timeZone.zoneLabel(at: date))
                     .onTapGesture { onSelect(place) }
                     .contextMenu {
                         Button("Remove", role: .destructive) {
