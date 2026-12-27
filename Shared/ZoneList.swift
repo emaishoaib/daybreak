@@ -67,6 +67,11 @@ final class ZoneList {
         save()
     }
 
+    func move(_ ids: [Place.ID], before nextID: Place.ID?) {
+        let source = IndexSet(places.indices.filter { ids.contains(places[$0].id) })
+        move(fromOffsets: source, toOffset: places.firstIndex { $0.id == nextID } ?? places.endIndex)
+    }
+
     private func save() {
         defaults.set(try? JSONEncoder().encode(places), forKey: Self.key)
         defaults.set(try? JSONEncoder().encode(swappedOut), forKey: Self.swappedOutKey)

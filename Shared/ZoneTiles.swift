@@ -29,11 +29,22 @@ struct ZoneTiles: View {
                         }
                     }
                 }
+                .reorderable()
             }
             .padding(.horizontal, Self.spacing)
+            .reorderContainer(for: Place.self) { difference in
+                switch difference.destination.position {
+                case .before(let nextID): zones.move(difference.sources, before: nextID)
+                case .end: zones.move(difference.sources, before: firstHiddenID)
+                }
+            }
         }
         .scrollBounceBehavior(.basedOnSize)
         .frame(height: visibleHeight)
+    }
+
+    private var firstHiddenID: Place.ID? {
+        zones.places.dropFirst(places.count).first?.id
     }
 
     private var visibleHeight: CGFloat {
