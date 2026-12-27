@@ -20,26 +20,16 @@ struct ZoneListView: View {
 
             switch layout {
             case .twoLines:
-                list(of: places, here: HereRow(date: date)) { place in
-                    ZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
-                        zones.toggleMenuBar(place)
-                    }
-                }
-            case .oneLine:
-                list(of: places, here: OneLineHereRow(date: date)) { place in
-                    OneLineZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
-                        zones.toggleMenuBar(place)
-                    }
-                }
+                list(of: places, at: date)
             case .twoColumns:
                 ZoneTiles(zones: zones, places: places, date: date, onSelect: onSelect)
             }
         }
     }
 
-    private func list(of places: [Place], here: some View, row: @escaping (Place) -> some View) -> some View {
+    private func list(of places: [Place], at date: Date) -> some View {
         List {
-            here
+            HereRow(date: date)
                 .frame(height: layout.rowHeight)
                 .contentShape(Rectangle())
                 .onTapGesture { onSelect(Here.shared.place) }
@@ -51,17 +41,19 @@ struct ZoneListView: View {
                 )
                 .listRowSeparator(.hidden)
             ForEach(places) { place in
-                row(place)
-                    .frame(height: layout.rowHeight)
-                    .listRowInsets(Self.rowInsets)
-                    .listRowBackground(Color.clear)
-                    .contentShape(Rectangle())
-                    .onTapGesture { onSelect(place) }
-                    .contextMenu {
-                        Button("Remove", role: .destructive) {
-                            zones.remove(place)
-                        }
+                ZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
+                    zones.toggleMenuBar(place)
+                }
+                .frame(height: layout.rowHeight)
+                .listRowInsets(Self.rowInsets)
+                .listRowBackground(Color.clear)
+                .contentShape(Rectangle())
+                .onTapGesture { onSelect(place) }
+                .contextMenu {
+                    Button("Remove", role: .destructive) {
+                        zones.remove(place)
                     }
+                }
             }
             .onMove { zones.move(fromOffsets: $0, toOffset: $1) }
             .onDelete { zones.remove(atOffsets: $0) }
