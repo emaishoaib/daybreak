@@ -3,8 +3,6 @@ import WorldTimeKit
 
 struct ZoneListView: View {
     static let collapsedCount = 3
-    static let rowHeight: CGFloat = 36
-    private static let maximumVisibleRows = 12
     private static let rowInsets = EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
 
     let zones: ZoneList
@@ -12,13 +10,15 @@ struct ZoneListView: View {
     let isExpanded: Bool
     let onSelect: (Place) -> Void
 
+    @AppStorage(ZoneListLayout.key) private var layout = ZoneListLayout.twoLines
+
     var body: some View {
         let places = isExpanded ? zones.places : Array(zones.places.prefix(Self.collapsedCount))
 
         TimelineView(.everyMinute) { context in
             List {
-                HereRow(date: moment.date(at: context.date))
-                    .frame(height: Self.rowHeight)
+                hereRow(at: moment.date(at: context.date))
+                    .frame(height: layout.rowHeight)
                     .contentShape(Rectangle())
                     .onTapGesture { onSelect(Here.shared.place) }
                     .listRowInsets(Self.rowInsets)
@@ -30,7 +30,7 @@ struct ZoneListView: View {
                     .listRowSeparator(.hidden)
                 ForEach(places) { place in
                     row(for: place, at: moment.date(at: context.date))
-                    .frame(height: Self.rowHeight)
+                    .frame(height: layout.rowHeight)
                     .listRowInsets(Self.rowInsets)
                     .listRowBackground(Color.clear)
                     .contentShape(Rectangle())
@@ -46,17 +46,29 @@ struct ZoneListView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .frame(height: CGFloat(min(places.count + 1, Self.maximumVisibleRows)) * Self.rowHeight)
+            .frame(height: CGFloat(min(places.count + 1, layout.maximumVisibleRows)) * layout.rowHeight)
         }
     }
 
-    private func row(for place: Place, at date: Date) -> ZoneRow {
-        #if os(macOS)
-        ZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
-            zones.toggleMenuBar(place)
+    @ViewBuilder
+    private func hereRow(at date: Date) -> some View {
+        switch layout {
+        case .twoLines: HereRow(date: date)
+        case .oneLine: OneLineHereRow(date: date)
         }
-        #else
-        ZoneRow(place: place, date: date)
-        #endif
+    }
+
+    @ViewBuilder
+    private func row(for place: Place, at date: Date) -> some View {
+        switch layout {
+        case .twoLines:
+            ZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
+                zones.toggleMenuBar(place)
+            }
+        case .oneLine:
+            OneLineZoneRow(place: place, date: date, isInMenuBar: zones.isInMenuBar(place)) {
+                zones.toggleMenuBar(place)
+            }
+        }
     }
 }
