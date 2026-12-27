@@ -28,7 +28,9 @@ struct ZoneListView: View {
     }
 
     private func list(of places: [Place], at date: Date) -> some View {
-        List {
+        let rowCount = places.count + 1
+
+        return List {
             HereRow(date: date)
                 .frame(height: layout.rowHeight)
                 .contentShape(Rectangle())
@@ -60,6 +62,7 @@ struct ZoneListView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .frame(height: CGFloat(min(places.count + 1, layout.maximumVisibleRows)) * layout.rowHeight)
+        .scrollIndicators(rowCount > layout.maximumVisibleRows ? .automatic : .never)
+        .frame(height: CGFloat(min(rowCount, layout.maximumVisibleRows)) * layout.rowHeight)
     }
 }

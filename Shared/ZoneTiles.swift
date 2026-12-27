@@ -42,6 +42,7 @@ struct ZoneTiles: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(rowCount > Self.layout.maximumVisibleRows ? .automatic : .never)
         .frame(height: visibleHeight)
     }
 
@@ -49,9 +50,12 @@ struct ZoneTiles: View {
         zones.places.dropFirst(places.count).first?.id
     }
 
+    private var rowCount: Int {
+        (places.count + Self.columnCount) / Self.columnCount
+    }
+
     private var visibleHeight: CGFloat {
-        let rows = (places.count + Self.columnCount) / Self.columnCount
-        let visibleRows = CGFloat(min(rows, Self.layout.maximumVisibleRows))
+        let visibleRows = CGFloat(min(rowCount, Self.layout.maximumVisibleRows))
         return visibleRows * Self.layout.rowHeight + (visibleRows - 1) * Self.spacing
     }
 }
