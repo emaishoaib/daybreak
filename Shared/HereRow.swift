@@ -14,11 +14,11 @@ struct HereRow: View {
                 .foregroundStyle(.blue)
                 .frame(width: RowLayout.leadingWidth)
             VStack(alignment: .leading, spacing: 1) {
-                Text("\(here.country ?? here.timeZone.identifier) \(Text("(\(zone))").foregroundStyle(.secondary))")
+                Text(here.country ?? here.timeZone.identifier)
                     .lineLimit(1)
-                Text("You're here")
+                Text("\(Text("You're here").foregroundStyle(.blue)) \(Text("· \(zone)").foregroundStyle(.tertiary))")
                     .font(.caption)
-                    .foregroundStyle(.blue)
+                    .lineLimit(1)
             }
             Spacer()
             Text(date.formatted(here.style(.dateTime.hour().minute())))

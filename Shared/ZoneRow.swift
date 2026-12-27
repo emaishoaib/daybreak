@@ -17,16 +17,16 @@ struct ZoneRow: View {
             }
             #endif
             VStack(alignment: .leading, spacing: 1) {
-                Text("\(place.name) \(Text("(\(place.timeZone.zoneLabel(at: date)))").foregroundStyle(.secondary))")
+                Text(place.name)
                     .lineLimit(1)
                 HStack(spacing: RowLayout.subtitleSpacing) {
                     DaylightIcon(daylight: place.daylight(at: date))
-                    Text(Self.offsetText(place.offset(from: home, at: date)))
-                        .foregroundStyle(.secondary)
+                    Text("\(Text(Self.offsetText(place.offset(from: home, at: date))).foregroundStyle(.secondary)) \(Text("· \(place.timeZone.zoneLabel(at: date))").foregroundStyle(.tertiary))")
                 }
                 .font(.caption)
+                .lineLimit(1)
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
             if place.dayDifference(from: home, at: date) != 0 {
                 DayChip(text: date.formatted(style(.dateTime.weekday(.abbreviated).day())))
             }
