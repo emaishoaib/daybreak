@@ -14,7 +14,7 @@ Instead of doing time zone sums in your head, Daybreak shows where everyone's da
 
 **Places you follow** -- the time in each place on your list, added by searching for a city or a time zone.
 
-**List layouts** -- give each place two lines with its time zone written out, or just one line so more places fit and the time zone shows when you hover over it.
+**List layouts** -- show your places in the roomy original rows, in compact rows that fit more of them or as tiles in two columns where the time zone shows when you hover over one.
 
 **Time slider** -- slide through your day and every place on your list follows, so you can see what time a meeting at three would be everywhere.
 
