@@ -19,7 +19,7 @@ struct ZoneListView: View {
             let date = moment.date(at: context.date)
 
             switch layout {
-            case .compact:
+            case .original, .compact:
                 list(of: places, at: date)
             case .twoColumns:
                 ZoneTiles(zones: zones, places: places, date: date, onSelect: onSelect)
